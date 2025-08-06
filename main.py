@@ -8,6 +8,3 @@ enterprise = os.getenv('GITHUB_ENTERPRISE')
 octopy = OctoPy(token, org, enterprise)
 
 rulesets = octopy.list_org_rulesets()
-
-for ruleset in rulesets:
-    print(ruleset)

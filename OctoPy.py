@@ -14,10 +14,6 @@ class OctoPy(Copilot, Rulesets, CustomProperties):
                 enterprise: str = None,
                 app_id: str = None):
         self.base_url = "https://api.github.com"
-        self.headers = {
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json"
-        }
         self.org = org
         self.enterprise = enterprise
         
@@ -25,6 +21,10 @@ class OctoPy(Copilot, Rulesets, CustomProperties):
             token = self.create_token()
             
         self.token = token
+        self.headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json"
+        }
         
     def create_token(self):
         app_id = '1076799'
