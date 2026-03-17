@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import requests
 import sys
 import os
 
@@ -74,6 +75,12 @@ class TestCustomProperties(unittest.TestCase):
         mock_delete.return_value.json.return_value = {"result": "repo_property_deleted"}
         response = self.custom_properties.delete_repo_custom_property("test_property")
         self.assertEqual(response, {"result": "repo_property_deleted"})
+
+    @patch('api.custom_properties.requests.get')
+    def test_list_org_custom_properties_http_error(self, mock_get):
+        mock_get.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError("404 Not Found")
+        with self.assertRaises(requests.exceptions.HTTPError):
+            self.custom_properties.list_org_custom_properties()
 
 if __name__ == '__main__':
     unittest.main()
