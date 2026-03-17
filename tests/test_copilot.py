@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import requests
 import sys
 import os
 
@@ -86,6 +87,12 @@ class TestCopilot(unittest.TestCase):
         mock_delete.return_value.json.return_value = {"result": "teams_removed"}
         response = self.copilot.remove_teams_from_copilot(["team1", "team2"])
         self.assertEqual(response, {"result": "teams_removed"})
+
+    @patch('api.copilot.requests.get')
+    def test_get_copilot_metrics_org_http_error(self, mock_get):
+        mock_get.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError("401 Unauthorized")
+        with self.assertRaises(requests.exceptions.HTTPError):
+            self.copilot.get_copilot_metrics_org()
 
 if __name__ == '__main__':
     unittest.main()

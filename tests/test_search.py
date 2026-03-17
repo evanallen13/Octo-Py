@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import requests
 import sys
 import os
 
@@ -42,6 +43,12 @@ class TestSearch(unittest.TestCase):
         mock_get.return_value.json.return_value = {"items": "user_results"}
         response = self.search.search_users("test_query")
         self.assertEqual(response, {"items": "user_results"})
+
+    @patch('api.search.requests.get')
+    def test_search_repositories_http_error(self, mock_get):
+        mock_get.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError("422 Unprocessable Entity")
+        with self.assertRaises(requests.exceptions.HTTPError):
+            self.search.search_repositories("test_query")
 
 if __name__ == '__main__':
     unittest.main()

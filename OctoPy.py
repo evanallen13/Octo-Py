@@ -1,4 +1,3 @@
-import json
 import os
 from github import Auth
 from github import GithubIntegration
@@ -6,16 +5,21 @@ from github import GithubIntegration
 from src.api.copilot import Copilot
 from src.api.rulesets import Rulesets
 from src.api.custom_properties import CustomProperties
+from src.api.search import Search
+from src.api.compare_two_commits import CompareCommits
 
-class OctoPy(Copilot, Rulesets, CustomProperties):
+class OctoPy(Copilot, Rulesets, CustomProperties, Search, CompareCommits):
     def __init__(self, 
                 token: str, 
                 org: str, 
                 enterprise: str = None,
-                app_id: str = None):
+                app_id: str = None,
+                key_path: str = None):
         self.base_url = "https://api.github.com"
         self.org = org
         self.enterprise = enterprise
+        self.app_id = app_id
+        self.key_path = key_path or os.path.normpath(os.path.expanduser('./app_key.pem'))
         
         if token is None and app_id is not None:
             token = self.create_token()
@@ -26,15 +30,12 @@ class OctoPy(Copilot, Rulesets, CustomProperties):
             "Accept": "application/vnd.github+json"
         }
         
-    def create_token(self):
-        app_id = '1076799'
-        key_path = os.path.normpath(os.path.expanduser('./app_key.pem'))
-
-        with open(key_path, 'r') as cert_file:
+    def create_token(self) -> str:
+        with open(self.key_path, 'r') as cert_file:
             app_key = cert_file.read()
 
-        auth = Auth.AppAuth(app_id, app_key)
-        gi = GithubIntegration(app_id, app_key)
+        auth = Auth.AppAuth(self.app_id, app_key)
+        gi = GithubIntegration(self.app_id, app_key)
         installations = gi.get_installations()
 
         installation_id = installations[0].id

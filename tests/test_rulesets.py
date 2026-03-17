@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import requests
 import sys
 import os
 
@@ -74,6 +75,12 @@ class TestRuleset(unittest.TestCase):
         mock_delete.return_value.json.return_value = {"result": "repo_ruleset_deleted"}
         response = self.ruleset.delete_repo_ruleset(1)
         self.assertEqual(response, {"result": "repo_ruleset_deleted"})
+
+    @patch('api.rulesets.requests.get')
+    def test_list_org_rulesets_http_error(self, mock_get):
+        mock_get.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError("403 Forbidden")
+        with self.assertRaises(requests.exceptions.HTTPError):
+            self.ruleset.list_org_rulesets()
 
 if __name__ == '__main__':
     unittest.main()
