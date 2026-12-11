@@ -75,6 +75,21 @@ except NotFoundError as err:
 Runnable tour: [examples/quickstart.py](examples/quickstart.py). The sections below cover each
 feature in detail.
 
+### Using OctoPy with AI coding agents
+
+Point your agent at **[octopy/AGENT_GUIDE.md](octopy/AGENT_GUIDE.md)** – a compact guide with
+rules, return types, errors and common tasks. It ships inside the package, so an agent in any
+project can read it with `python -m octopy guide`, and look up methods instead of guessing:
+
+```bash
+python -m octopy find GET /orgs/{org}/repos     # -> gh.repos.list_for_org(org, *, type=..., ...)
+python -m octopy find create issue comment
+python -m octopy show pulls.merge               # full signature and parameter docs
+```
+
+[`llms.txt`](llms.txt) indexes the docs for LLM tools, and [AGENTS.md](AGENTS.md) tells agents
+how to work on this repo.
+
 ## Install options
 
 OctoPy is published as [GitHub Releases](https://github.com/evanallen13/Octo-Py/releases), not on

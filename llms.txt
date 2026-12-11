@@ -1,0 +1,23 @@
+# OctoPy
+
+> Python client for the entire GitHub REST API (1,608 operations generated from GitHub's OpenAPI description, API version 2026-03-10) plus GraphQL, GitHub App auth, pagination, rate-limit handling and webhook verification. Works with github.com, GHE.com and GitHub Enterprise Server. Import name `octopy`; distribution `Evan-Octo-Py`; installed from GitHub, not PyPI.
+
+Install: `pip install "git+https://github.com/evanallen13/Octo-Py@v0.2.0"` (Python 3.10+).
+
+Usage pattern: `gh = OctoPy(token=...)`, then `gh.<namespace>.<method>(path_args..., **keyword_args)`; use `gh.paginate(method, ...)` for lists. Method names follow GitHub operationIds (`repos/list-for-org` -> `gh.repos.list_for_org`). Look up the method for any route with `python -m octopy find GET /orgs/{org}/repos` instead of guessing.
+
+## Docs
+
+- [Agent usage guide](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/octopy/AGENT_GUIDE.md): rules, return types, errors, auth, common tasks, testing. Also `python -m octopy guide` after install.
+- [README](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/README.md): how to use, features, enterprise hosts, API versions
+- [Endpoint reference](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/docs/ENDPOINTS.md): every method with its HTTP route and GitHub docs link
+
+## Examples
+
+- [Quickstart](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/examples/quickstart.py): runnable tour using environment variables
+
+## Optional
+
+- [Contributor instructions for agents](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/AGENTS.md): repo layout, generated-code rules, commands
+- [Changelog](https://raw.githubusercontent.com/evanallen13/Octo-Py/main/CHANGELOG.md)
+- [Releases](https://github.com/evanallen13/Octo-Py/releases)
