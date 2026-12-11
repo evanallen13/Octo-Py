@@ -45,7 +45,7 @@ version = { attr = "octopy._version.__version__" }
 include = ["octopy*"]
 
 [tool.setuptools.package-data]
-octopy = ["py.typed"]
+octopy = ["py.typed", "AGENT_GUIDE.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

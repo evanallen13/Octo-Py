@@ -70,6 +70,9 @@ def decode_body(resp: requests.Response) -> Any:
         return None
     content_type = resp.headers.get("Content-Type", "")
     media = content_type.split(";")[0].strip().lower()
+    if media.startswith("application/vnd.github.raw"):
+        # Raw file contents: always text, even when the file itself is valid JSON
+        return resp.text
     if media == "application/json" or media.endswith("+json"):
         try:
             return resp.json()

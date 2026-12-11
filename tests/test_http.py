@@ -55,6 +55,16 @@ def test_text_and_binary_responses(gh):
 
 
 @responses.activate
+def test_raw_file_contents_stay_text_even_for_json_files(gh):
+    # Content-Type GitHub actually returns for Accept: application/vnd.github.raw+json
+    responses.get(f"{API}/repos/o/r/contents/package.json", body='{"name": "app"}',
+                  content_type="application/vnd.github.raw+json; charset=utf-8")
+    raw = gh.repos.get_content("o", "r", "package.json",
+                               headers={"Accept": "application/vnd.github.raw+json"})
+    assert raw == '{"name": "app"}'
+
+
+@responses.activate
 def test_errors_are_typed_and_still_http_errors(gh):
     responses.get(f"{API}/repos/o/missing", status=404,
                   json={"message": "Not Found", "documentation_url": "https://docs"})

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+- Docs for AI coding agents: `octopy/AGENT_GUIDE.md` (shipped in the package; print it with
+  `python -m octopy guide`), `AGENTS.md` (plus `CLAUDE.md`) for agents working on the repo, and
+  `llms.txt`.
+- `python -m octopy find <route or words>` / `show <method>` and `octopy.find_operations()` /
+  `octopy.describe()` to look up the method for any GitHub endpoint.
+
+### Fixed
+- Raw file contents requested with `Accept: application/vnd.github.raw+json` are returned as
+  text even when the file is valid JSON (previously a `.json` file came back parsed as a dict).
+
 ### Changed
 - Releases are published as GitHub Release assets (wheel + source archive, with a signed build
   attestation) instead of to PyPI. Push a `v*` tag to release; see "Releasing" in the README.
