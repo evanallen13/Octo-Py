@@ -1,32 +1,104 @@
 # OctoPy
 
-A Python client for **the entire GitHub REST API** – every one of the 1,608 operations GitHub
-documents for github.com, GitHub Enterprise Cloud (incl. GHE.com) and GitHub Enterprise Server –
-plus GraphQL, GitHub App auth, pagination, rate-limit handling and webhook verification.
+A Python client for **the entire GitHub REST API** – all 1,608 operations GitHub documents for
+github.com, GitHub Enterprise Cloud (incl. GHE.com) and GitHub Enterprise Server – plus GraphQL,
+GitHub App auth, pagination, rate-limit handling and webhook verification.
 
-The REST layer is generated from GitHub's official OpenAPI description
-([github/rest-api-description](https://github.com/github/rest-api-description)), and a weekly
-workflow regenerates it, so new endpoints show up as a pull request instead of a feature request.
+## How to use
+
+### 1. Install
+
+```bash
+pip install "git+https://github.com/evanallen13/Octo-Py@v0.2.0"
+```
+
+Needs Python 3.10+. For the release wheel, GitHub App support or a `requirements.txt` line, see
+[Install options](#install-options).
+
+### 2. Create a client
 
 ```python
 from octopy import OctoPy
 
-gh = OctoPy(token="ghp_...", org="my-org")
-
-repo = gh.repos.get("octocat", "hello-world")
-gh.issues.create("my-org", "api", title="Flaky test", labels=["ci"])
-for run in gh.paginate(gh.actions.list_workflow_runs_for_repo, "my-org", "api", status="failure"):
-    print(run["id"], run["head_branch"])
+gh = OctoPy(token="ghp_...")   # a personal access token, OAuth token or GITHUB_TOKEN
+gh = OctoPy.from_env()         # or read GITHUB_TOKEN, GITHUB_ORG and GITHUB_API_URL from the environment
 ```
 
-## Install
+Using a GitHub App, GHE.com or GitHub Enterprise Server? See [Authentication](#authentication) and
+[GitHub Enterprise](#github-enterprise).
+
+### 3. Call any endpoint
+
+Every REST endpoint is a method: `gh.<namespace>.<method>(...)`. Path parameters (owner, repo,
+numbers) go first in order; everything else is a keyword argument. You get back parsed JSON
+(a `dict` or `list`).
+
+```python
+repo = gh.repos.get("octocat", "hello-world")
+print(repo["stargazers_count"])
+
+gh.issues.create("my-org", "api", title="Flaky test", labels=["ci"])
+gh.pulls.merge("my-org", "api", 42, merge_method="squash")
+gh.actions.create_workflow_dispatch("my-org", "api", "deploy.yml", ref="main",
+                                    inputs={"environment": "prod"})
+```
+
+### 4. Find the method for a GitHub endpoint
+
+Search **[docs/ENDPOINTS.md](docs/ENDPOINTS.md)** for the route or the title of the GitHub docs
+page – e.g. `GET /orgs/{org}/repos` → `gh.repos.list_for_org()`. In Python:
+
+```python
+help(gh.repos.list_for_org)                                # parameters, route and docs link
+gh.operation("repos/list-for-org")                         # by GitHub's operationId
+gh.request("GET /orgs/{org}/repos", org="my-org").data     # or call the route directly
+```
+
+### 5. Get every page of a list
+
+```python
+for repo in gh.paginate(gh.repos.list_for_org, "my-org"):
+    print(repo["full_name"])
+```
+
+### 6. Handle errors
+
+```python
+from octopy import NotFoundError
+
+try:
+    gh.repos.get("my-org", "does-not-exist")
+except NotFoundError as err:
+    print(err.status, err.message)
+```
+
+Runnable tour: [examples/quickstart.py](examples/quickstart.py). The sections below cover each
+feature in detail.
+
+## Install options
+
+OctoPy is published as [GitHub Releases](https://github.com/evanallen13/Octo-Py/releases), not on
+PyPI. Install a release's wheel, or straight from a tag:
 
 ```bash
-pip install Evan-Octo-Py            # token auth
-pip install "Evan-Octo-Py[app]"     # + GitHub App auth (PyJWT)
+pip install "https://github.com/evanallen13/Octo-Py/releases/download/v0.2.0/evan_octo_py-0.2.0-py3-none-any.whl"
+pip install "git+https://github.com/evanallen13/Octo-Py@v0.2.0"
 ```
 
-Python 3.10+. The only runtime dependency is `requests`.
+With GitHub App support (adds PyJWT), or pinned in a `requirements.txt`:
+
+```bash
+pip install "Evan-Octo-Py[app] @ git+https://github.com/evanallen13/Octo-Py@v0.2.0"
+```
+
+```text
+Evan-Octo-Py[app] @ https://github.com/evanallen13/Octo-Py/releases/download/v0.2.0/evan_octo_py-0.2.0-py3-none-any.whl
+```
+
+Release files carry a signed build attestation; check one with
+`gh attestation verify evan_octo_py-0.2.0-py3-none-any.whl --repo evanallen13/Octo-Py`.
+
+The only runtime dependency is `requests`.
 
 ## How the API is organised
 
@@ -174,6 +246,10 @@ endpoints – see [CHANGELOG.md](CHANGELOG.md) for what was fixed.
 
 ## Keeping up with GitHub
 
+The REST layer is generated from GitHub's official OpenAPI description
+([github/rest-api-description](https://github.com/github/rest-api-description)), so new endpoints
+arrive by regenerating rather than by hand-writing wrappers.
+
 ```bash
 python scripts/generate.py --fetch                 # regenerate from the newest spec
 python scripts/generate.py --fetch --check         # CI: is the checked-in code in sync?
@@ -193,6 +269,15 @@ pytest
 The test suite builds a request for every one of the 1,608 operations and checks the method,
 URL and body. Set `OCTOPY_SPEC_DIR` to a checkout of `rest-api-description/descriptions` to also
 cross-check every route against the spec.
+
+## Releasing
+
+1. Bump `__version__` in `octopy/_version.py` and add a `CHANGELOG.md` entry; merge to `main`.
+2. Tag and push: `git tag v0.2.1 && git push origin v0.2.1`.
+
+`.github/workflows/release.yml` checks the tag matches the version, runs the tests, builds the
+wheel and source archive, attests them, and attaches them to a GitHub Release with generated
+notes. Publishing a release from the GitHub UI with a new `v*` tag works too.
 
 ## Contributing
 

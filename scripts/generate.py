@@ -520,7 +520,8 @@ def render_docs(by_cat: Dict[str, List[Operation]], api_version: str, ref: str) 
         "",
         f"Generated from [github/rest-api-description]({SPEC_REPO}/tree/{ref}) "
         f"for REST API version `{api_version}`: **{total} operations** in "
-        f"**{len(by_cat)} namespaces**. Every row is callable as `gh.<namespace>.<method>(...)`.",
+        f"**{len(by_cat)} namespaces**. Search this page for a route (e.g. `GET /orgs/{{org}}/repos`) "
+        "or a GitHub docs page title; the first column is the call to make.",
         "",
         "Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring links "
         "to its GitHub docs page.",
@@ -533,11 +534,11 @@ def render_docs(by_cat: Dict[str, List[Operation]], api_version: str, ref: str) 
         out.append(f"- [`gh.{attr}`](#{attr}) - {len(by_cat[cat])} operations")
     for cat in sorted(by_cat):
         attr = py_ident(cat.replace("-", "_"))
-        out += ["", f"## {attr}", "", "| Method | HTTP | Summary |", "| --- | --- | --- |"]
+        out += ["", f"## {attr}", "", "| Call | HTTP | Summary |", "| --- | --- | --- |"]
         for op in by_cat[cat]:
             summary = op.summary.replace("|", "\\|") + (" *(deprecated)*" if op.deprecated else "")
             link = f"[{summary}]({op.docs_url})" if op.docs_url else summary
-            out.append(f"| `{op.name}` | `{op.method} {op.path}` | {link} |")
+            out.append(f"| `gh.{attr}.{op.name}()` | `{op.method} {op.path}` | {link} |")
     return "\n".join(out) + "\n"
 
 

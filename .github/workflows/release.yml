@@ -1,0 +1,79 @@
+name: Release
+
+# Publishes OctoPy as a GitHub Release (wheel + source archive) instead of to PyPI.
+#
+# To release:   bump octopy/_version.py, merge, then
+#               git tag v0.2.0 && git push origin v0.2.0
+# Creating a release in the GitHub UI with a new v* tag works too.
+#
+# Install:      pip install "https://github.com/evanallen13/Octo-Py/releases/download/v0.2.0/evan_octo_py-0.2.0-py3-none-any.whl"
+# Verify:       gh attestation verify evan_octo_py-0.2.0-py3-none-any.whl --repo evanallen13/Octo-Py
+
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # create the release and upload assets
+      id-token: write          # sign the build attestation
+      attestations: write
+      artifact-metadata: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Check the tag matches the package version
+        run: |
+          version=$(python -c "import runpy; print(runpy.run_path('octopy/_version.py')['__version__'])")
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag $TAG doesn't match octopy/_version.py ($version). Bump the version or fix the tag."
+            exit 1
+          fi
+
+      - name: Test
+        run: |
+          pip install -e ".[test]"
+          pytest -q
+
+      - name: Build wheel and source archive
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes --verify-tag
+          fi
+          wheel=$(basename dist/*.whl)
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${wheel}"
+          {
+            echo "### Install"
+            echo '```bash'
+            echo "pip install \"${url}\""
+            echo "pip install \"Evan-Octo-Py[app] @ ${url}\"   # with GitHub App support"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
