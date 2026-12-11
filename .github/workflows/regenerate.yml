@@ -1,0 +1,58 @@
+name: Regenerate from GitHub's OpenAPI description
+
+# Keeps OctoPy in step with the live GitHub REST API: every week it regenerates the
+# client from the newest github/rest-api-description and opens a PR if anything changed.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and approve pull
+# requests". PRs opened with GITHUB_TOKEN don't trigger CI; to have CI run on them, store a
+# PAT or GitHub App token as the REGENERATE_TOKEN secret.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      api_version:
+        description: "REST API version (e.g. 2026-03-10) or 'latest'"
+        default: latest
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Regenerate
+        env:
+          API_VERSION: ${{ inputs.api_version || 'latest' }}
+        run: python scripts/generate.py --fetch --api-version "$API_VERSION"
+      - name: Test
+        run: |
+          pip install -e ".[test]"
+          pytest -q
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ secrets.REGENERATE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Generated code is already up to date."
+            exit 0
+          fi
+          spec=$(python -c "from octopy.rest._meta import SPEC_COMMIT as c; print(c[:12])")
+          count=$(python -c "from octopy.rest._meta import OPERATION_COUNT as c; print(c)")
+          branch="regenerate/rest-api-${spec}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A octopy/rest docs/ENDPOINTS.md
+          git commit -m "Regenerate REST client from rest-api-description@${spec}"
+          git push --force origin "$branch"
+          gh pr view "$branch" >/dev/null 2>&1 || gh pr create \
+            --title "Regenerate REST client (${count} operations, spec ${spec})" \
+            --body "Automated regeneration from https://github.com/github/rest-api-description/tree/${spec}. Review docs/ENDPOINTS.md for added/removed operations and the upstream CHANGELOG for breaking changes."

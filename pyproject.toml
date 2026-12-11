@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Evan-Octo-Py"
+dynamic = ["version"]
+description = "A Python client for the entire GitHub REST API (generated from GitHub's OpenAPI description) plus GraphQL"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "evanallen13" }]
+keywords = ["github", "api", "rest", "graphql", "copilot", "rulesets", "github-enterprise"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "requests>=2.28",
+    "urllib3>=1.26",
+]
+
+[project.optional-dependencies]
+app = ["PyJWT[crypto]>=2.4"]
+test = ["pytest>=7", "responses>=0.23", "PyJWT[crypto]>=2.4"]
+
+[project.urls]
+Homepage = "https://github.com/evanallen13/Octo-Py"
+Issues = "https://github.com/evanallen13/Octo-Py/issues"
+"Endpoint reference" = "https://github.com/evanallen13/Octo-Py/blob/main/docs/ENDPOINTS.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "octopy._version.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["octopy*"]
+
+[tool.setuptools.package-data]
+octopy = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
