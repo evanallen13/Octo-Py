@@ -9,7 +9,7 @@
   (Enterprise Cloud superset + github.com-only billing endpoints). Typed signatures and
   docstrings with links to GitHub's docs. Full list: `docs/ENDPOINTS.md`.
 - `scripts/generate.py` and a weekly `regenerate.yml` workflow that opens a PR when GitHub's
-  API changes; `ci.yml` runs tests on Python 3.9–3.14 and checks generated code is in sync.
+  API changes; `ci.yml` runs tests on Python 3.10–3.14 and checks generated code is in sync.
 - `gh.paginate()` / `gh.iter_pages()` (Link-header pagination, unwraps wrapped lists).
 - `gh.request("METHOD /route", ...)` escape hatch and `gh.operation(operationId)` lookup.
 - GraphQL: `gh.graphql()` and cursor-based `gh.graphql_paginate()`.
@@ -60,4 +60,4 @@
   those endpoints down (`/usage` in early 2025, `/metrics` on 2026-04-02). Use
   `get_copilot_usage_report()` or `gh.copilot.copilot_organization_usage_metrics()`.
 - PyGithub is no longer a dependency; GitHub App support is the optional `[app]` extra.
-- Python 3.9+ (3.6–3.8 are end-of-life).
+- Python 3.10+ (3.6–3.9 are end-of-life, and GitHub-hosted runners no longer offer 3.9).

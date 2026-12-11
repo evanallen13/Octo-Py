@@ -26,7 +26,7 @@ pip install Evan-Octo-Py            # token auth
 pip install "Evan-Octo-Py[app]"     # + GitHub App auth (PyJWT)
 ```
 
-Python 3.9+. The only runtime dependency is `requests`.
+Python 3.10+. The only runtime dependency is `requests`.
 
 ## How the API is organised
 

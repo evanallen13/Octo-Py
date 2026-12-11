@@ -7,7 +7,7 @@ name = "Evan-Octo-Py"
 dynamic = ["version"]
 description = "A Python client for the entire GitHub REST API (generated from GitHub's OpenAPI description) plus GraphQL"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "evanallen13" }]
 keywords = ["github", "api", "rest", "graphql", "copilot", "rulesets", "github-enterprise"]
@@ -17,7 +17,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
