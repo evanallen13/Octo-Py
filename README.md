@@ -21,10 +21,26 @@ for run in gh.paginate(gh.actions.list_workflow_runs_for_repo, "my-org", "api", 
 
 ## Install
 
+OctoPy is published as [GitHub Releases](https://github.com/evanallen13/Octo-Py/releases), not on
+PyPI. Install a release's wheel, or straight from a tag:
+
 ```bash
-pip install Evan-Octo-Py            # token auth
-pip install "Evan-Octo-Py[app]"     # + GitHub App auth (PyJWT)
+pip install "https://github.com/evanallen13/Octo-Py/releases/download/v0.2.0/evan_octo_py-0.2.0-py3-none-any.whl"
+pip install "git+https://github.com/evanallen13/Octo-Py@v0.2.0"
 ```
+
+With GitHub App support (adds PyJWT), or pinned in a `requirements.txt`:
+
+```bash
+pip install "Evan-Octo-Py[app] @ git+https://github.com/evanallen13/Octo-Py@v0.2.0"
+```
+
+```text
+Evan-Octo-Py[app] @ https://github.com/evanallen13/Octo-Py/releases/download/v0.2.0/evan_octo_py-0.2.0-py3-none-any.whl
+```
+
+Release files carry a signed build attestation; check one with
+`gh attestation verify evan_octo_py-0.2.0-py3-none-any.whl --repo evanallen13/Octo-Py`.
 
 Python 3.10+. The only runtime dependency is `requests`.
 
@@ -193,6 +209,15 @@ pytest
 The test suite builds a request for every one of the 1,608 operations and checks the method,
 URL and body. Set `OCTOPY_SPEC_DIR` to a checkout of `rest-api-description/descriptions` to also
 cross-check every route against the spec.
+
+## Releasing
+
+1. Bump `__version__` in `octopy/_version.py` and add a `CHANGELOG.md` entry; merge to `main`.
+2. Tag and push: `git tag v0.2.1 && git push origin v0.2.1`.
+
+`.github/workflows/release.yml` checks the tag matches the version, runs the tests, builds the
+wheel and source archive, attests them, and attaches them to a GitHub Release with generated
+notes. Publishing a release from the GitHub UI with a new `v*` tag works too.
 
 ## Contributing
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Releases are published as GitHub Release assets (wheel + source archive, with a signed build
+  attestation) instead of to PyPI. Push a `v*` tag to release; see "Releasing" in the README.
+  The `PYPI_API_TOKEN` secret is no longer used.
+
 ## 0.2.0
 
 ### Added
