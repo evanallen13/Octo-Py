@@ -1,6 +1,6 @@
 {
     "name": "Octo Py",
-    "image": "python:3.10.16-alpine3.20",
-    "postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt",
-    "remoteUser": "root"
+    "image": "mcr.microsoft.com/devcontainers/python:3.12",
+    "postCreateCommand": "pip install --upgrade pip && pip install -e '.[app,test]'",
+    "remoteUser": "vscode"
 }

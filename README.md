@@ -1,118 +1,198 @@
 # OctoPy
 
-OctoPy is a Python library that provides a comprehensive interface to GitHub's API, specifically focused on managing GitHub Copilot, Rulesets, and Custom Properties for organizations and repositories.
+A Python client for **the entire GitHub REST API** – every one of the 1,608 operations GitHub
+documents for github.com, GitHub Enterprise Cloud (incl. GHE.com) and GitHub Enterprise Server –
+plus GraphQL, GitHub App auth, pagination, rate-limit handling and webhook verification.
 
-## Features
+The REST layer is generated from GitHub's official OpenAPI description
+([github/rest-api-description](https://github.com/github/rest-api-description)), and a weekly
+workflow regenerates it, so new endpoints show up as a pull request instead of a feature request.
 
-### GitHub Copilot Management
-- Get Copilot metrics for enterprises, organizations, and teams
-- Retrieve Copilot usage summaries
-- Manage Copilot seat assignments for users and teams
-- Add/remove users and teams from Copilot subscriptions
+```python
+from octopy import OctoPy
 
-### Rulesets Management
-- Create, read, update, and delete rulesets for organizations
-- Manage repository-specific rulesets
-- List and query ruleset configurations
+gh = OctoPy(token="ghp_...", org="my-org")
 
-### Custom Properties Management
-- Manage custom properties for organizations and repositories
-- Create, update, and delete custom property definitions
-- Query custom property configurations
+repo = gh.repos.get("octocat", "hello-world")
+gh.issues.create("my-org", "api", title="Flaky test", labels=["ci"])
+for run in gh.paginate(gh.actions.list_workflow_runs_for_repo, "my-org", "api", status="failure"):
+    print(run["id"], run["head_branch"])
+```
 
-## Installation
+## Install
 
 ```bash
-pip install octopy
+pip install Evan-Octo-Py            # token auth
+pip install "Evan-Octo-Py[app]"     # + GitHub App auth (PyJWT)
 ```
 
-## Usage
+Python 3.9+. The only runtime dependency is `requests`.
 
-### Basic Setup
+## How the API is organised
+
+Methods mirror GitHub's own docs and Octokit: the `operationId` `repos/list-for-org` becomes
+`gh.repos.list_for_org(...)`. There are 55 namespaces – `actions`, `apps`, `billing`, `checks`,
+`code_scanning`, `copilot`, `dependabot`, `enterprise_admin`, `git`, `issues`, `orgs`,
+`packages`, `pulls`, `repos`, `scim`, `search`, `secret_scanning`, `teams`, `users` and more.
+**[docs/ENDPOINTS.md](docs/ENDPOINTS.md)** lists every method with its HTTP route and docs link.
+
+* **Path parameters** are positional: `gh.pulls.get("owner", "repo", 42)`.
+* **Query and body parameters** are keyword-only, typed, and documented in the docstring, so
+  your editor autocompletes them.
+* **Optional body fields** you leave out are not sent. Pass `None` to send JSON `null`
+  (e.g. `gh.issues.update(o, r, 7, milestone=None)` clears a milestone).
+* **Anything newer than the generated code** can be passed as an extra keyword
+  (`gh.repos.update(o, r, some_new_field=True)`), or use the escape hatch:
 
 ```python
-from octopy import OctoPy
-
-# Initialize with a personal access token
-octopy = OctoPy(
-    token="your_github_token",
-    org="your_organization",
-    enterprise="your_enterprise"  # Optional
-)
+resp = gh.request("GET /repos/{owner}/{repo}/topics", owner="octocat", repo="hello-world")
+resp.data, resp.status_code, resp.headers
 ```
 
-### GitHub App Authentication
+* **Custom media types:** `gh.repos.get_commit(o, r, sha, headers={"Accept": "application/vnd.github.diff"})`
+  returns the diff as text; archive downloads return `bytes`; `204 No Content` returns `None`.
+* **Look up by operationId:** `gh.operation("repos/get")("octocat", "hello-world")`.
+
+## Pagination
 
 ```python
-from octopy import OctoPy
-
-# Initialize with GitHub App credentials
-octopy = OctoPy(
-    app_id="your_app_id",
-    org="your_organization"
-)
+repos = list(gh.paginate(gh.repos.list_for_org, "my-org"))           # every page
+alerts = gh.paginate(gh.dependabot.list_alerts_for_org, "my-org", state="open")
+members = gh.paginate("GET /orgs/{org}/members", org="my-org", max_pages=5)
+for page in gh.iter_pages(gh.repos.list_for_org, "my-org"):           # raw pages + headers
+    print(page.headers["X-RateLimit-Remaining"], len(page.data))
 ```
 
-### Examples
-
-#### Managing Copilot
-
-```python
-# Get Copilot metrics for an organization
-metrics = octopy.get_copilot_metrics_org()
-
-# Add users to Copilot
-octopy.add_users_to_copilot(["username1", "username2"])
-
-# Get usage summary for a team
-usage = octopy.get_copilot_usage_team("team-slug")
-```
-
-#### Managing Rulesets
-
-```python
-# List organization rulesets
-rulesets = octopy.list_org_rulesets()
-
-# Create a new ruleset
-ruleset_data = {
-    "name": "My Ruleset",
-    "target": "branch",
-    "enforcement": "active"
-}
-octopy.create_org_ruleset(ruleset_data)
-```
-
-#### Managing Custom Properties
-
-```python
-# List organization custom properties
-properties = octopy.list_org_custom_properties()
-
-# Create a new custom property
-property_data = {
-    "value_type": "string",
-    "required": True
-}
-octopy.create_org_custom_property("property_name", property_data)
-```
-
-## Requirements
-
-- Python 3.6+
-- `requests` library
-- GitHub Personal Access Token or GitHub App credentials
-- Appropriate GitHub permissions for the operations you want to perform
+`paginate` follows `Link` headers, defaults `per_page` to 100, and unwraps responses like
+`{"total_count": .., "workflow_runs": [...]}` so you always iterate the items.
 
 ## Authentication
 
-OctoPy supports two authentication methods:
-1. Personal Access Token (PAT)
-2. GitHub App authentication
+```python
+OctoPy(token="ghp_...")                                   # PAT, OAuth or GITHUB_TOKEN
+OctoPy.from_env()                                         # GITHUB_TOKEN/GH_TOKEN, GITHUB_ORG, GITHUB_API_URL...
 
-For GitHub App authentication, you'll need:
-- App ID
-- Private key file (app_key.pem)
+# GitHub App installation – tokens are minted and refreshed automatically
+gh = OctoPy(app_id=123456, org="my-org", key_path="app_key.pem")
+gh.as_app().apps.list_installations()                     # endpoints that need the App JWT
+gh.as_installation(org="other-org")                       # another installation, same App
+```
+
+For finer control use the auth classes directly, e.g. a token scoped to two repos with read-only
+contents:
+
+```python
+from octopy import AppInstallationAuth
+auth = AppInstallationAuth(123456, key_path="app_key.pem", org="my-org",
+                           repositories=["api", "web"], permissions={"contents": "read"})
+gh = OctoPy(auth=auth)
+```
+
+Credentials are only ever sent to GitHub API hosts – never to the third-party storage that
+report and artifact download links point at.
+
+## GitHub Enterprise
+
+```python
+OctoPy(token=..., base_url="https://api.octocorp.ghe.com")          # GHE.com (data residency)
+OctoPy(token=..., base_url="https://github.example.com/api/v3")     # GitHub Enterprise Server
+```
+
+GraphQL and upload URLs are derived automatically for each. Enterprise-only endpoints
+(`gh.enterprise_admin`, `gh.scim`, enterprise Copilot, audit log, etc.) are included.
+
+## API versions
+
+OctoPy sends `X-GitHub-Api-Version: 2026-03-10`, the newest REST API version and the one the code
+is generated from. GitHub still defaults to `2022-11-28` when no header is sent and supports it
+until at least March 2028. For GHES URLs OctoPy defaults to `2022-11-28` (GHES added
+`2026-03-10` in 3.21). Override with `OctoPy(api_version="2022-11-28")`.
+
+## Errors, retries and rate limits
+
+```python
+from octopy import NotFoundError, RateLimitError, ValidationError, GitHubError
+
+try:
+    gh.repos.get("my-org", "nope")
+except NotFoundError as err:
+    print(err.status, err.message, err.documentation_url, err.request_id)
+```
+
+Every HTTP error subclasses `requests.HTTPError`, so existing `except requests.HTTPError` code
+still works. Connection errors and 5xx on idempotent calls are retried with backoff.
+Primary and secondary rate limits are handled by sleeping until reset / `Retry-After` (up to
+`max_rate_limit_wait`, default 15 min); pass `wait_on_rate_limit=False` to get a
+`RateLimitError` instead. `gh.last_response` exposes the latest status and headers.
+
+## GraphQL
+
+```python
+gh.graphql("query($login: String!) { user(login: $login) { name } }", login="octocat")
+
+query = """query($org: String!, $cursor: String) {
+  organization(login: $org) {
+    repositories(first: 100, after: $cursor) {
+      nodes { name isArchived }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+for repo in gh.graphql_paginate(query, {"org": "my-org"}):
+    print(repo["name"])
+```
+
+## Webhooks
+
+```python
+from octopy import verify_signature, parse_event
+
+event = parse_event(request.headers, request.get_data(), secret=WEBHOOK_SECRET)
+event["event"], event["action"], event["payload"]
+```
+
+## Copilot
+
+```python
+gh.copilot.list_copilot_seats("my-org")
+gh.add_users_to_copilot(["mona", "hubot"])                 # convenience wrapper
+records = gh.get_copilot_usage_report()                    # latest 28-day org report, parsed
+records = gh.get_copilot_usage_report(scope="enterprise", day="2026-12-01")
+```
+
+GitHub retired the legacy Copilot `/usage` (early 2025) and `/metrics` (2 April 2026) endpoints.
+The old `get_copilot_metrics_*` / `get_copilot_usage_*` methods now raise
+`EndpointRetiredError` with migration guidance instead of failing with a confusing 404.
+
+## Convenience methods from 0.1
+
+The original helpers still work with the same signatures, using the client's `org`,
+`enterprise` and `repo` as defaults: `list_org_rulesets`, `create_org_ruleset`,
+`list_repo_rulesets(repo=...)`, `list_org_custom_properties`, `create_repo_custom_property`,
+`add_users_to_copilot`, `search_repositories`, `compare_commits`, … They now call the correct
+endpoints – see [CHANGELOG.md](CHANGELOG.md) for what was fixed.
+
+## Keeping up with GitHub
+
+```bash
+python scripts/generate.py --fetch                 # regenerate from the newest spec
+python scripts/generate.py --fetch --check         # CI: is the checked-in code in sync?
+python scripts/generate.py --fetch --api-version 2022-11-28
+```
+
+`.github/workflows/regenerate.yml` runs this weekly and opens a PR when GitHub adds, changes or
+removes endpoints. Generated files live in `octopy/rest/` – don't edit them by hand.
+
+## Development
+
+```bash
+pip install -e ".[app,test]"
+pytest
+```
+
+The test suite builds a request for every one of the 1,608 operations and checks the method,
+URL and body. Set `OCTOPY_SPEC_DIR` to a checkout of `rest-api-description/descriptions` to also
+cross-check every route against the spec.
 
 ## Contributing
 
@@ -120,4 +200,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details. # Octo-Py
+This project is licensed under the MIT License - see the LICENSE file for details.
