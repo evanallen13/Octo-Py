@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `LICENSE` file (MIT), included in the built wheel.
 - Docs for AI coding agents: `octopy/AGENT_GUIDE.md` (shipped in the package; print it with
   `python -m octopy guide`), `AGENTS.md` (plus `CLAUDE.md`) for agents working on the repo, and
   `llms.txt`.
