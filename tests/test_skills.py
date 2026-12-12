@@ -88,3 +88,54 @@ def test_ruleset_rollout_dry_run_then_apply(capsys):
     assert mod.main(["acme", example, "--apply"]) == 0
     sent = json.loads(responses.calls[-1].request.body)
     assert sent["name"] == "protect-default-branch" and sent["enforcement"] == "evaluate"
+
+
+@responses.activate
+def test_security_alerts_summary(capsys):
+    responses.get(f"{API}/orgs/acme/dependabot/alerts", json=[
+        {"security_advisory": {"severity": "critical"}, "repository": {"name": "api"}},
+        {"security_advisory": {"severity": "low"}, "repository": {"name": "web"}}])
+    responses.get(f"{API}/orgs/acme/code-scanning/alerts", status=403,
+                  json={"message": "Advanced Security must be enabled"},
+                  headers={"X-RateLimit-Remaining": "4999"})
+    responses.get(f"{API}/orgs/acme/secret-scanning/alerts", json=[
+        {"secret_type_display_name": "GitHub PAT", "repository": {"name": "api"}}])
+    mod = load("security-alerts-summary/scripts/alerts_summary.py")
+    assert mod.main(["acme", "--json", "a.json"]) == 0
+    out = capsys.readouterr().out
+    assert "dependabot: 2 open  critical=1  low=1" in out
+    assert "code_scanning: unavailable (Advanced Security must be enabled)" in out
+    assert "GitHub PAT x1" in out
+    assert "hide_secret=true" in responses.calls[2].request.url
+
+
+@responses.activate
+def test_org_access_review(capsys):
+    responses.get(f"{API}/orgs/acme/members", json=[{"login": "boss"}],
+                  match=[responses.matchers.query_param_matcher({"role": "admin", "per_page": "100"})])
+    responses.get(f"{API}/orgs/acme/members", json=[{"login": "lax"}],
+                  match=[responses.matchers.query_param_matcher(
+                      {"filter": "2fa_disabled", "per_page": "100"})])
+    responses.get(f"{API}/orgs/acme/outside_collaborators", json=[{"login": "vendor"}])
+    responses.get(f"{API}/orgs/acme/teams", json=[{"slug": "platform", "privacy": "closed"}])
+    responses.get(f"{API}/orgs/acme/teams/platform/repos", json=[
+        {"full_name": "acme/api", "permissions": {"admin": True}},
+        {"full_name": "acme/web", "permissions": {"admin": False}}])
+    mod = load("org-access-review/scripts/access_review.py")
+    assert mod.main(["acme", "--team-repos"]) == 0
+    out = capsys.readouterr().out
+    assert "owners=1 no_2fa=1 outside_collaborators=1 teams=1 team_admin_grants=1" in out
+    assert "acme/api" in Path("access.csv").read_text()
+
+
+@responses.activate
+def test_runner_health(capsys):
+    responses.get(f"{API}/orgs/acme/actions/runners", json={"total_count": 3, "runners": [
+        {"name": "r1", "status": "online", "busy": True, "labels": [{"name": "gpu"}]},
+        {"name": "r2", "status": "offline", "busy": False, "labels": [{"name": "gpu"}]},
+        {"name": "r3", "status": "online", "busy": False, "labels": [{"name": "linux"}]}]})
+    mod = load("runner-health/scripts/runner_health.py")
+    assert mod.main(["acme"]) == 1  # an offline runner fails the check
+    out = capsys.readouterr().out
+    assert "online=2 (busy=1) offline=1" in out and "offline: r2" in out
+    assert "no idle runner for: gpu" in out

@@ -10,6 +10,9 @@ folder with a tested Python script that does the work.
 | [copilot-seat-report](copilot-seat-report/) | List Copilot seats and flag inactive ones |
 | [actions-failure-triage](actions-failure-triage/) | Summarise recent failed workflow runs and the failing jobs/steps |
 | [org-ruleset-rollout](org-ruleset-rollout/) | Create or update an org ruleset from JSON, dry-run by default |
+| [security-alerts-summary](security-alerts-summary/) | Open Dependabot, code scanning and secret scanning alerts by severity and repo |
+| [org-access-review](org-access-review/) | Owners, members without 2FA, outside collaborators and team admin grants to CSV |
+| [runner-health](runner-health/) | Self-hosted runner status by label; exits non-zero when any runner is offline |
 
 All skills install OctoPy from the **v0.2.0** GitHub release:
 
