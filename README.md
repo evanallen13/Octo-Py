@@ -87,7 +87,8 @@ python -m octopy find create issue comment
 python -m octopy show pulls.merge               # full signature and parameter docs
 ```
 
-[`llms.txt`](llms.txt) indexes the docs for LLM tools, and [AGENTS.md](AGENTS.md) tells agents
+[`skills/`](skills/) has ready-made agent skills (org audit, Copilot seats, Actions triage,
+ruleset rollout). [`llms.txt`](llms.txt) indexes the docs for LLM tools, and [AGENTS.md](AGENTS.md) tells agents
 how to work on this repo.
 
 ## Install options

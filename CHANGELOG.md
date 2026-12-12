@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- `skills/`: four example agent skills built on OctoPy (org repo audit, Copilot seat report,
+  Actions failure triage, org ruleset rollout), each with a tested script.
 - `LICENSE` file (MIT), included in the built wheel.
 - Docs for AI coding agents: `octopy/AGENT_GUIDE.md` (shipped in the package; print it with
   `python -m octopy guide`), `AGENTS.md` (plus `CLAUDE.md`) for agents working on the repo, and

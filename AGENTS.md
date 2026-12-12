@@ -24,6 +24,7 @@ REST API plus GraphQL. Almost all of the code is generated from GitHub's OpenAPI
 | `octopy/discovery.py`, `octopy/__main__.py` | `find_operations` and the `python -m octopy` CLI | Yes |
 | `octopy/AGENT_GUIDE.md` | Usage guide shipped in the package | Yes |
 | `scripts/generate.py` | The code generator | Yes |
+| `skills/` | Example agent skills; scripts tested in `tests/test_skills.py` | Yes |
 
 ## Commands
 
