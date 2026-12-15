@@ -1,6 +1,6 @@
 # OctoPy REST endpoint reference
 
-Generated from [github/rest-api-description](https://github.com/github/rest-api-description/tree/552ac3002b35236390e0d782629261a02abdb1b1) for REST API version `2026-03-10`: **1608 operations** in **55 namespaces**. Search this page for a route (e.g. `GET /orgs/{org}/repos`) or a GitHub docs page title; the first column is the call to make.
+Generated from [github/rest-api-description](https://github.com/github/rest-api-description/tree/b773c8cab42a20659b8aa3a5f26704a23e7bebb2) for REST API version `2026-03-10`: **1615 operations** in **55 namespaces**. Search this page for a route (e.g. `GET /orgs/{org}/repos`) or a GitHub docs page title; the first column is the call to make.
 
 Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring links to its GitHub docs page.
 
@@ -20,7 +20,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 - [`gh.checks`](#checks) - 12 operations
 - [`gh.classroom`](#classroom) - 6 operations
 - [`gh.code_quality`](#code_quality) - 4 operations
-- [`gh.code_scanning`](#code_scanning) - 30 operations
+- [`gh.code_scanning`](#code_scanning) - 31 operations
 - [`gh.code_security`](#code_security) - 20 operations
 - [`gh.codes_of_conduct`](#codes_of_conduct) - 2 operations
 - [`gh.codespaces`](#codespaces) - 48 operations
@@ -30,7 +30,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 - [`gh.dependabot`](#dependabot) - 33 operations
 - [`gh.dependency_graph`](#dependency_graph) - 8 operations
 - [`gh.emojis`](#emojis) - 1 operations
-- [`gh.enterprise_admin`](#enterprise_admin) - 116 operations
+- [`gh.enterprise_admin`](#enterprise_admin) - 117 operations
 - [`gh.enterprise_apps`](#enterprise_apps) - 9 operations
 - [`gh.enterprise_team_memberships`](#enterprise_team_memberships) - 7 operations
 - [`gh.enterprise_team_organizations`](#enterprise_team_organizations) - 6 operations
@@ -51,7 +51,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 - [`gh.private_registries`](#private_registries) - 6 operations
 - [`gh.projects`](#projects) - 26 operations
 - [`gh.pull_request_stacks`](#pull_request_stacks) - 5 operations
-- [`gh.pulls`](#pulls) - 31 operations
+- [`gh.pulls`](#pulls) - 36 operations
 - [`gh.rate_limit`](#rate_limit) - 1 operations
 - [`gh.reactions`](#reactions) - 15 operations
 - [`gh.repos`](#repos) - 212 operations
@@ -571,6 +571,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 | Call | HTTP | Summary |
 | --- | --- | --- |
 | `gh.code_scanning.commit_autofix()` | `POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits` | [Commit an autofix for a code scanning alert](https://docs.github.com/rest/code-scanning/code-scanning#commit-an-autofix-for-a-code-scanning-alert) |
+| `gh.code_scanning.create_agentic_autofix()` | `POST /repos/{owner}/{repo}/code-scanning/agentic-autofixes` | [Send code scanning alerts to agentic autofix](https://docs.github.com/rest/code-scanning/code-scanning#send-code-scanning-alerts-to-agentic-autofix) |
 | `gh.code_scanning.create_autofix()` | `POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix` | [Create an autofix for a code scanning alert](https://docs.github.com/rest/code-scanning/code-scanning#create-an-autofix-for-a-code-scanning-alert) |
 | `gh.code_scanning.create_variant_analysis()` | `POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses` | [Create a CodeQL variant analysis](https://docs.github.com/rest/code-scanning/code-scanning#create-a-codeql-variant-analysis) |
 | `gh.code_scanning.delete_analysis()` | `DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}` | [Delete a code scanning analysis from a repository](https://docs.github.com/rest/code-scanning/code-scanning#delete-a-code-scanning-analysis-from-a-repository) |
@@ -883,6 +884,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 | `gh.enterprise_admin.delete_vss_manual_match()` | `DELETE /enterprises/{enterprise}/visual-studio-subscriptions/{visual_studio_subscription_id}` | [Delete a Visual Studio subscription user match](https://docs.github.com/enterprise-cloud@latest/rest/enterprise-admin/licensing#delete-a-visual-studio-subscription-user-match) |
 | `gh.enterprise_admin.disable_access_restrictions()` | `POST /enterprises/{enterprise}/access-restrictions/disable` | [Disable access restrictions for an enterprise](https://docs.github.com/enterprise-cloud@latest/rest/enterprise-admin/enterprises#disable-access-restrictions-for-an-enterprise) |
 | `gh.enterprise_admin.disable_selected_organization_github_actions_enterprise()` | `DELETE /enterprises/{enterprise}/actions/permissions/organizations/{org_id}` | [Disable a selected organization for GitHub Actions in an enterprise](https://docs.github.com/enterprise-cloud@latest/rest/actions/permissions#disable-a-selected-organization-for-github-actions-in-an-enterprise) |
+| `gh.enterprise_admin.download_server_license()` | `GET /enterprises/{enterprise}/server-licenses/download` | [Download an enterprise server license](https://docs.github.com/enterprise-cloud@latest/rest/enterprise-admin/licensing#download-an-enterprise-server-license) |
 | `gh.enterprise_admin.enable_access_restrictions()` | `POST /enterprises/{enterprise}/access-restrictions/enable` | [Enable access restrictions for an enterprise](https://docs.github.com/enterprise-cloud@latest/rest/enterprise-admin/enterprises#enable-access-restrictions-for-an-enterprise) |
 | `gh.enterprise_admin.enable_selected_organization_github_actions_enterprise()` | `PUT /enterprises/{enterprise}/actions/permissions/organizations/{org_id}` | [Enable a selected organization for GitHub Actions in an enterprise](https://docs.github.com/enterprise-cloud@latest/rest/actions/permissions#enable-a-selected-organization-for-github-actions-in-an-enterprise) |
 | `gh.enterprise_admin.get_allowed_actions_enterprise()` | `GET /enterprises/{enterprise}/actions/permissions/selected-actions` | [Get allowed actions and reusable workflows for an enterprise](https://docs.github.com/enterprise-cloud@latest/rest/actions/permissions#get-allowed-actions-and-reusable-workflows-for-an-enterprise) |
@@ -1468,20 +1470,24 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 | --- | --- | --- |
 | `gh.pulls.check_if_merged()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/merge` | [Check if a pull request has been merged](https://docs.github.com/rest/pulls/pulls#check-if-a-pull-request-has-been-merged) |
 | `gh.pulls.create()` | `POST /repos/{owner}/{repo}/pulls` | [Create a pull request](https://docs.github.com/rest/pulls/pulls#create-a-pull-request) |
+| `gh.pulls.create_or_update_pull_request_artifact()` | `PUT /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}` | [Create or update a pull request artifact](https://docs.github.com/rest/pulls/artifacts#create-or-update-a-pull-request-artifact) |
 | `gh.pulls.create_reply_for_review_comment()` | `POST /repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies` | [Create a reply for a review comment](https://docs.github.com/rest/pulls/comments#create-a-reply-for-a-review-comment) |
 | `gh.pulls.create_review()` | `POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews` | [Create a review for a pull request](https://docs.github.com/rest/pulls/reviews#create-a-review-for-a-pull-request) |
 | `gh.pulls.create_review_comment()` | `POST /repos/{owner}/{repo}/pulls/{pull_number}/comments` | [Create a review comment for a pull request](https://docs.github.com/rest/pulls/comments#create-a-review-comment-for-a-pull-request) |
 | `gh.pulls.delete_pending_review()` | `DELETE /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` | [Delete a pending review for a pull request](https://docs.github.com/rest/pulls/reviews#delete-a-pending-review-for-a-pull-request) |
+| `gh.pulls.delete_pull_request_artifact()` | `DELETE /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}` | [Delete a pull request artifact](https://docs.github.com/rest/pulls/artifacts#delete-a-pull-request-artifact) |
 | `gh.pulls.delete_review_comment()` | `DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}` | [Delete a review comment for a pull request](https://docs.github.com/rest/pulls/comments#delete-a-review-comment-for-a-pull-request) |
 | `gh.pulls.dismiss_review()` | `PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals` | [Dismiss a review for a pull request](https://docs.github.com/rest/pulls/reviews#dismiss-a-review-for-a-pull-request) |
 | `gh.pulls.get()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}` | [Get a pull request](https://docs.github.com/rest/pulls/pulls#get-a-pull-request) |
 | `gh.pulls.get_merge_async_result()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}` | [Get the result of an asynchronous merge](https://docs.github.com/rest/pulls/pulls#get-the-result-of-an-asynchronous-merge) |
+| `gh.pulls.get_pull_request_artifact()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}` | [Get a pull request artifact](https://docs.github.com/rest/pulls/artifacts#get-a-pull-request-artifact) |
 | `gh.pulls.get_review()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` | [Get a review for a pull request](https://docs.github.com/rest/pulls/reviews#get-a-review-for-a-pull-request) |
 | `gh.pulls.get_review_comment()` | `GET /repos/{owner}/{repo}/pulls/comments/{comment_id}` | [Get a review comment for a pull request](https://docs.github.com/rest/pulls/comments#get-a-review-comment-for-a-pull-request) |
 | `gh.pulls.list()` | `GET /repos/{owner}/{repo}/pulls` | [List pull requests](https://docs.github.com/rest/pulls/pulls#list-pull-requests) |
 | `gh.pulls.list_comments_for_review()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments` | [List comments for a pull request review](https://docs.github.com/rest/pulls/reviews#list-comments-for-a-pull-request-review) |
 | `gh.pulls.list_commits()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/commits` | [List commits on a pull request](https://docs.github.com/rest/pulls/pulls#list-commits-on-a-pull-request) |
 | `gh.pulls.list_files()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/files` | [List pull requests files](https://docs.github.com/rest/pulls/pulls#list-pull-requests-files) |
+| `gh.pulls.list_pull_request_artifacts()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/artifacts` | [List pull request artifacts](https://docs.github.com/rest/pulls/artifacts#list-pull-request-artifacts) |
 | `gh.pulls.list_requested_reviewers()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers` | [Get all requested reviewers for a pull request](https://docs.github.com/rest/pulls/review-requests#get-all-requested-reviewers-for-a-pull-request) |
 | `gh.pulls.list_review_comments()` | `GET /repos/{owner}/{repo}/pulls/{pull_number}/comments` | [List review comments on a pull request](https://docs.github.com/rest/pulls/comments#list-review-comments-on-a-pull-request) |
 | `gh.pulls.list_review_comments_for_repo()` | `GET /repos/{owner}/{repo}/pulls/comments` | [List review comments in a repository](https://docs.github.com/rest/pulls/comments#list-review-comments-in-a-repository) |
@@ -1495,6 +1501,7 @@ Rows marked *(deprecated)* are deprecated by GitHub. Each method's docstring lin
 | `gh.pulls.submit_review()` | `POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events` | [Submit a review for a pull request](https://docs.github.com/rest/pulls/reviews#submit-a-review-for-a-pull-request) |
 | `gh.pulls.update()` | `PATCH /repos/{owner}/{repo}/pulls/{pull_number}` | [Update a pull request](https://docs.github.com/rest/pulls/pulls#update-a-pull-request) |
 | `gh.pulls.update_branch()` | `PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch` | [Update a pull request branch](https://docs.github.com/rest/pulls/pulls#update-a-pull-request-branch) |
+| `gh.pulls.update_pull_request_artifact()` | `PATCH /repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}` | [Update a pull request artifact](https://docs.github.com/rest/pulls/artifacts#update-a-pull-request-artifact) |
 | `gh.pulls.update_review()` | `PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` | [Update a review for a pull request](https://docs.github.com/rest/pulls/reviews#update-a-review-for-a-pull-request) |
 | `gh.pulls.update_review_comment()` | `PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}` | [Update a review comment for a pull request](https://docs.github.com/rest/pulls/comments#update-a-review-comment-for-a-pull-request) |
 
